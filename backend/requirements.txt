@@ -18,3 +18,4 @@ pwdlib[argon2]
 xgboost
 shap
 email-validator
+psycopg[binary]==3.3.10

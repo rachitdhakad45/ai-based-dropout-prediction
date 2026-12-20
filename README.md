@@ -1,6 +1,6 @@
 # Dropout AI
 
-React and FastAPI student support prototype with XGBoost predictions, SHAP explanations, instant student registration and SQLite assessment history.
+React and FastAPI student support prototype with XGBoost predictions, SHAP explanations, instant student registration and PostgreSQL or SQLite assessment history.
 
 ## Try the demo
 
@@ -33,7 +33,7 @@ Register a synthetic student and sign in immediately with the same email and pas
 
 ## Container deployment
 
-Build the root Dockerfile. Configure the same secrets through the host. Mount a persistent volume at /data and set DATABASE_PATH=/data/dropout.db. Use one replica and one Uvicorn worker. Restarting the process clears demo sessions. The service reads PORT and exposes /health. Keep secrets and database backups private.
+Build the root Dockerfile. Configure the same secrets through the host. For Neon, set DATABASE_URL to a private TLS-enabled PostgreSQL connection string. The Render blueprint requests this value and generates JWT_SECRET_KEY. Without DATABASE_URL, mount a persistent volume at /data and set DATABASE_PATH=/data/dropout.db for SQLite. Existing local records are not transferred. Use one replica and one Uvicorn worker. Restarting the process clears demo sessions. The service reads PORT and exposes /health. Keep secrets and database backups private.
 
 ## Model limitations
 

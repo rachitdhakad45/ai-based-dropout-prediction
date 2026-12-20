@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 class PortalTest(unittest.TestCase):
     def test_student_journey(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
+            "DATABASE_URL": os.getenv("PORTAL_TEST_DATABASE_URL", ""),
             "DATABASE_PATH": os.path.join(temp, "test.db"),
             "JWT_SECRET_KEY": secrets.token_hex(32),
             "DEFAULT_ADMIN_EMAIL": "test-admin@example.com",

@@ -13,6 +13,7 @@ import json
 from contextlib import closing
 from fastapi.staticfiles import StaticFiles
 import sqlite3
+import psycopg
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Any
@@ -352,7 +353,7 @@ def predict(
     except Exception as e:
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 
@@ -381,7 +382,7 @@ def counsel(
     except Exception as e:
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 # ------------------------------------------
@@ -433,7 +434,7 @@ def explain_prediction(
     except Exception as e:
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 # ------------------------------------------
@@ -558,7 +559,7 @@ def create_student(
             "student_id": student_id
         }
 
-    except sqlite3.IntegrityError:
+    except (sqlite3.IntegrityError, psycopg.IntegrityError):
         raise HTTPException(
             status_code=409,
             detail="This roll number is already registered."
@@ -570,7 +571,7 @@ def create_student(
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 
@@ -598,7 +599,7 @@ def search_student_records(
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 
@@ -622,7 +623,7 @@ def list_students(
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 
@@ -646,7 +647,7 @@ def pending_student_records(
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 
@@ -691,7 +692,7 @@ def approve_student(
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 
@@ -755,7 +756,7 @@ def student_register(data: StudentRegister):
             "account_status": "active"
         }
 
-    except sqlite3.IntegrityError:
+    except (sqlite3.IntegrityError, psycopg.IntegrityError):
         raise HTTPException(
             status_code=409,
             detail="Email or roll number is already registered."
@@ -873,7 +874,7 @@ def assess_and_save_student(
     except Exception as e:
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 
 
@@ -892,7 +893,7 @@ def student_assessments(
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="Unable to process the request. Check the supplied information."
         )
 @app.get("/student/me")
 def student_profile(

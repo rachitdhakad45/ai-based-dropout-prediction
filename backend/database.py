@@ -1,5 +1,7 @@
 
 import sqlite3
+import psycopg
+from psycopg.rows import dict_row
 from contextvars import ContextVar
 import os
 from dotenv import load_dotenv
@@ -13,8 +15,19 @@ DATABASE_PATH = Path(os.getenv("DATABASE_PATH", BASE_DIR / "dropout_system.db"))
 demo_uri = ContextVar("demo_uri", default=None)
 
 
+class PostgresCursor(psycopg.Cursor):
+    def execute(self, query, params=None, **kwargs):
+        # Only internal SQL templates reach this method. Values remain bound.
+        return super().execute(query.replace("?", "%s"), params, **kwargs)
+
+
 def get_connection():
     uri = demo_uri.get()
+    url = os.getenv("DATABASE_URL")
+    if not uri and url:
+        db = psycopg.connect(url, row_factory=dict_row, connect_timeout=12)
+        db.cursor_factory = PostgresCursor
+        return db
     connection = sqlite3.connect(uri, uri=True) if uri else sqlite3.connect(DATABASE_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
@@ -25,11 +38,13 @@ def initialize_database():
     connection = get_connection()
 
     try:
+        pg = isinstance(connection, psycopg.Connection)
+        identity = "SERIAL PRIMARY KEY" if pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(f"""
             CREATE TABLE IF NOT EXISTS students (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {identity},
                 name TEXT NOT NULL,
                 roll_number TEXT NOT NULL UNIQUE,
                 course TEXT,
@@ -41,7 +56,9 @@ def initialize_database():
         existing_columns = {
             row["name"]
             for row in cursor.execute(
-                "PRAGMA table_info(students)"
+                "SELECT column_name AS name FROM information_schema.columns "
+                "WHERE table_schema=current_schema() AND table_name='students'"
+                if pg else "PRAGMA table_info(students)"
             ).fetchall()
         }
 
@@ -65,9 +82,9 @@ def initialize_database():
             WHERE email IS NOT NULL
         """)
 
-        cursor.execute("""
+        cursor.execute(f"""
             CREATE TABLE IF NOT EXISTS assessments (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {identity},
                 student_id INTEGER NOT NULL,
                 predicted_outcome TEXT NOT NULL,
                 dropout_probability REAL,
@@ -79,9 +96,9 @@ def initialize_database():
             )
         """)
 
-        cursor.execute("""
+        cursor.execute(f"""
             CREATE TABLE IF NOT EXISTS admins (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {identity},
                 name TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
@@ -106,11 +123,12 @@ def register_student(name, roll_number, course):
 
         cursor.execute("""
             INSERT INTO students (name, roll_number, course)
-            VALUES (?, ?, ?)
+            VALUES (?, ?, ?) RETURNING id
         """, (name, roll_number, course))
 
+        inserted_id = cursor.fetchone()["id"]
         connection.commit()
-        return cursor.lastrowid
+        return inserted_id
 
     finally:
         connection.close()
@@ -131,7 +149,7 @@ def register_student_account(
                 name, roll_number, course, email,
                 password_hash, account_status
             )
-            VALUES (?, ?, ?, ?, ?, 'active')
+            VALUES (?, ?, ?, ?, ?, 'active') RETURNING id
         """, (
             name.strip(),
             roll_number.strip(),
@@ -140,8 +158,9 @@ def register_student_account(
             password_hash
         ))
 
+        inserted_id = cursor.fetchone()["id"]
         connection.commit()
-        return cursor.lastrowid
+        return inserted_id
 
     finally:
         connection.close()
@@ -233,7 +252,7 @@ def search_students(search_text):
         cursor.execute("""
             SELECT id, name, roll_number, course, account_status, created_at
             FROM students
-            WHERE name LIKE ? OR roll_number LIKE ?
+            WHERE LOWER(name) LIKE LOWER(?) OR LOWER(roll_number) LIKE LOWER(?)
             ORDER BY name
             LIMIT 20
         """, (f"%{search_text}%", f"%{search_text}%"))
@@ -288,11 +307,12 @@ def create_admin(name, email, password_hash):
 
         cursor.execute("""
             INSERT INTO admins (name, email, password_hash)
-            VALUES (?, ?, ?)
+            VALUES (?, ?, ?) RETURNING id
         """, (name.strip(), email.strip().lower(), password_hash))
 
+        inserted_id = cursor.fetchone()["id"]
         connection.commit()
-        return cursor.lastrowid
+        return inserted_id
 
     finally:
         connection.close()
@@ -321,7 +341,7 @@ def save_student_assessment(
                 student_data,
                 counselling_recommendations
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?) RETURNING id
         """, (
             student_id,
             predicted_outcome,
@@ -331,8 +351,9 @@ def save_student_assessment(
             json.dumps(counselling_recommendations)
         ))
 
+        inserted_id = cursor.fetchone()["id"]
         connection.commit()
-        return cursor.lastrowid
+        return inserted_id
 
     finally:
         connection.close()
