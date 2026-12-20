@@ -250,12 +250,13 @@ def search_students(search_text):
         cursor = connection.cursor()
 
         cursor.execute("""
-            SELECT id, name, roll_number, course, account_status, created_at
+            SELECT id, name, roll_number, course, email, account_status, created_at
             FROM students
             WHERE LOWER(name) LIKE LOWER(?) OR LOWER(roll_number) LIKE LOWER(?)
+               OR LOWER(course) LIKE LOWER(?)
             ORDER BY name
             LIMIT 20
-        """, (f"%{search_text}%", f"%{search_text}%"))
+        """, (f"%{search_text}%",) * 3)
 
         return [dict(row) for row in cursor.fetchall()]
 
@@ -270,7 +271,7 @@ def get_all_students():
         cursor = connection.cursor()
 
         cursor.execute("""
-            SELECT id, name, roll_number, course, account_status, created_at
+            SELECT id, name, roll_number, course, email, account_status, created_at
             FROM students
             ORDER BY created_at DESC
         """)

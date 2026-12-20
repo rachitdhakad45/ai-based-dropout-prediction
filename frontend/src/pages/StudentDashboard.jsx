@@ -151,7 +151,7 @@ function StudentDashboard({ student, onLogout }) {
                     Academic Profile
                   </h2>
                   <p className="text-sm text-slate-500 mt-1">
-                    Verified student account details
+                    Student account details
                   </p>
                 </div>
 

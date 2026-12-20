@@ -31,6 +31,11 @@ class PortalTest(unittest.TestCase):
                 )).json()
                 client.headers["Authorization"] = "Bearer " + admin["access_token"]
                 self.assertEqual(client.get("/dashboard-stats").json()["active"], 1)
+                self.assertEqual(client.get("/students").json()["students"][0]["email"], login["email"])
+                for query in ("cs", "qa01", "test student"):
+                    rows = client.get("/students/search", params={"q": query}).json()["students"]
+                    self.assertEqual(rows[0]["email"], login["email"])
+                    self.assertNotIn("password_hash", rows[0])
                 sample = client.get("/explain/samples").json()["samples"][0]
                 client.post("/explain", json=sample).raise_for_status()
                 result = client.post("/admin/students/1/assess", json=sample).json()

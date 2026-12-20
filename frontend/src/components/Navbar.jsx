@@ -98,7 +98,7 @@ function Navbar({ activePage, onMenuClick, admin, onLogout }) {
 
             <input
               type="text"
-              placeholder="Search name or roll no..."
+              placeholder="Name, roll no. or course..."
               value={searchText}
               onChange={(e) => {
                 setSearchText(e.target.value);

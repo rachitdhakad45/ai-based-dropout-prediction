@@ -245,7 +245,7 @@ useEffect(() => {
       </section>
 
       <p className="text-xs text-slate-400">
-        Dashboard statistics represent the historical UCI dataset and offline model evaluation, not live student records.
+        Student counts reflect the current database. Predicted dropout counts use each student's latest assessment. Accuracy comes from the held-out UCI test set.
       </p>
 
     </div>
