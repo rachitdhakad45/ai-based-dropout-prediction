@@ -11,7 +11,7 @@ Open the app and choose either demo directly on the welcome screen. No registrat
 - **Explore Admin Demo** opens a dashboard with 25 fictional students and 12 model-generated assessments. Try adding a student, saving a prediction and exploring SHAP contributions.
 - **Explore Student Demo** opens a sample profile with a saved assessment and counselling recommendations.
 
-Each launch creates an independent in-memory database. Use fictional data only. Exit demo to discard your changes, or let the session expire after 30 minutes. Chat uses offline guidance in demos. Real student accounts and administrative credentials stay separate.
+Each launch creates an independent in-memory database. Use fictional data only. Exit demo to discard your changes, or let the session expire after 30 minutes. Demo chat allows up to three Groq replies per session when configured, then falls back to offline guidance. Real student accounts and administrative credentials stay separate.
 
 ## Run locally
 

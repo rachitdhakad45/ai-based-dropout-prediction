@@ -65,6 +65,15 @@ class PortalTest(unittest.TestCase):
                 self.assertEqual(client.get("/student/my-assessments").json()["total_assessments"], 1)
                 self.assertEqual(client.get("/students").status_code, 401)
                 self.assertEqual(client.post("/student/register", json=registration).status_code, 403)
+                with patch("api.main.groq_client") as groq:
+                    create = groq.chat.completions.create
+                    choice = create.return_value.choices[0]
+                    choice.message.content = "Try a short practice exam."
+                    choice.finish_reason = "stop"
+                    for expected in ["groq", "groq", "groq", "offline"]:
+                        reply = client.post("/chat", json={"message": "Study tips"})
+                        self.assertEqual(reply.json()["mode"], expected)
+                    self.assertEqual(create.call_count, 3)
                 switch(first)
                 client.post("/demo/end").raise_for_status()
                 self.assertEqual(client.get("/students").status_code, 401)

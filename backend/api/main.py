@@ -9,6 +9,8 @@
 # ------------------------------------------
 
 import os
+from threading import Lock
+from time import monotonic
 import json
 from contextlib import closing
 from fastapi.staticfiles import StaticFiles
@@ -97,7 +99,7 @@ if admin_email and admin_password and not get_admin_by_email(admin_email):
 groq_client = None
 
 if GROQ_API_KEY:
-    groq_client = Groq(api_key=GROQ_API_KEY)
+    groq_client = Groq(api_key=GROQ_API_KEY, timeout=18, max_retries=0)
 
 
 # ------------------------------------------
@@ -441,6 +443,25 @@ def explain_prediction(
 # 13. GROQ AI CHATBOT
 # ------------------------------------------
 
+# Single-worker budget. Provider-side limits remain authoritative after restarts.
+_chat_lock = Lock()
+_attempts = []
+
+
+def reserve_chat():
+    session = demo.demo_uri.get()
+    with _chat_lock:
+        now = monotonic()
+        _attempts[:] = [(t, key) for t, key in _attempts if now - t < 86400]
+        if len(_attempts) >= 90 or sum(now - t < 60 for t, _ in _attempts) >= 8:
+            return False
+        if session and (sum(k == session for _, k in _attempts) >= 3
+                        or sum(bool(k) for _, k in _attempts) >= 70):
+            return False
+        _attempts.append((now, session))
+        return True
+
+
 @app.post("/chat")
 def chat(data: ChatRequest, credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
@@ -467,7 +488,9 @@ def chat(data: ChatRequest, credentials: HTTPAuthorizationCredentials = Depends(
                 detail="Message cannot be empty."
             )
 
-        if demo.demo_uri.get() or groq_client is None:
+        if len(data.message) > 800:
+            raise HTTPException(400, "Please keep your question under 800 characters.")
+        if groq_client is None or not reserve_chat():
             return offline()
 
         response = groq_client.chat.completions.create(
@@ -512,13 +535,15 @@ def chat(data: ChatRequest, credentials: HTTPAuthorizationCredentials = Depends(
                     "content": data.message
                 }
             ],
+            reasoning_effort="low",
             temperature=0.3,
             max_completion_tokens=500
         )
 
-        return {
-            "reply": response.choices[0].message.content
-        }
+        reply = (response.choices[0].message.content or "").strip()
+        if not reply or response.choices[0].finish_reason == "length":
+            return offline()
+        return {"reply": reply, "mode": "groq"}
 
     except HTTPException:
         raise
