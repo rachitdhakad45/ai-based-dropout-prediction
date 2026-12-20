@@ -1,0 +1,33 @@
+# Dropout AI
+
+React and FastAPI student support prototype with XGBoost predictions, SHAP explanations, approval-based student accounts and SQLite assessment history.
+
+## Run locally
+
+Use Node 24+ and Python 3.13 in a virtual environment. From the repository root run
+
+```sh
+cd frontend
+npm ci
+npm run lint
+npm run build
+cd ../backend
+python -m pip install -r runtime.txt
+python -m unittest test_portal
+```
+
+Copy backend/.env.example to backend/.env. Set JWT_SECRET_KEY to a random secret generated with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Set DEFAULT_ADMIN_EMAIL and a unique DEFAULT_ADMIN_PASSWORD of at least 12 characters for first startup. Existing accounts retain their passwords. Alternatively run `python create_admin.py`.
+
+From backend run `python -m uvicorn api.main:app --port 8000` and open http://127.0.0.1:8000. For frontend development run `npm run dev` in frontend alongside the API.
+
+Register a synthetic student, approve in Manage Students, then select the student in Student Prediction. Sign in as the student to review saved results. Chat provides labelled rule-based guidance without a working GROQ_API_KEY. If configured, messages are sent to Groq. Avoid entering personal information.
+
+## Container deployment
+
+Build the root Dockerfile. Configure the same secrets through the host. Mount a persistent volume at /data and set DATABASE_PATH=/data/dropout.db. Use one replica. The service reads PORT and exposes /health. Keep secrets and database backups private.
+
+## Model limitations
+
+The form uses sample defaults for hidden features. The dashboard reports saved test accuracy, not accuracy on registered students. Use synthetic data for demos and avoid using predictions for eligibility decisions. The separate counselling page shows illustrative examples. Training and analysis scripts use backend/requirements.txt.
+
+Data adapted from [Predict Students' Dropout and Academic Success](https://doi.org/10.24432/C5MC89), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The processed dataset selects early-warning features.

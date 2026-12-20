@@ -1,0 +1,11 @@
+.git
+**/.env*
+**/*.db*
+**/*.sqlite*
+**/__pycache__
+**/node_modules
+**/dist
+backend/eda_outputs
+backend/artifacts/models/random_forest.pkl
+backend/artifacts/models/logistic_regression.pkl
+backend/dataset/raw
