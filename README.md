@@ -2,7 +2,9 @@
 
 React and FastAPI student support prototype with XGBoost predictions, SHAP explanations, instant student registration and PostgreSQL or SQLite assessment history.
 
-## Try the demo
+## [Launch the live demo](https://dropout-ai-rachit.onrender.com/)
+
+The free server sleeps when idle. Allow about a minute for the first visit after inactivity.
 
 Open the app and choose either demo directly on the welcome screen. No registration or password is required.
 
