@@ -24,7 +24,8 @@ from dotenv import load_dotenv
 from groq import Groq
 from pwdlib import PasswordHash
 
-from fastapi import FastAPI, HTTPException, Depends
+import demo
+from fastapi import Request, FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -102,7 +103,30 @@ if GROQ_API_KEY:
 # 5. FASTAPI APPLICATION
 # ------------------------------------------
 
+async def select_database(request: Request, credentials=Depends(security)):
+    """Set the database before sync auth dependencies enter the thread pool."""
+    if credentials is None or request.url.path.startswith("/demo/start/"):
+        yield
+        return
+    try:
+        claims = jwt.decode(credentials.credentials, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Invalid or expired session.")
+    if "demo" not in claims:
+        yield
+        return
+    if request.url.path in ("/login", "/student/login", "/student/register"):
+        raise HTTPException(403, "Exit the demo before signing in or registering.")
+    request.state.demo = claims["demo"]
+    token = demo.demo_uri.set(demo.resolve(claims["demo"]))
+    try:
+        yield
+    finally:
+        demo.demo_uri.reset(token)
+
+
 app = FastAPI(
+    dependencies=[Depends(select_database)],
     title="AI-Based Dropout Prediction and Counselling System",
     description="Predict student outcomes and generate AI-based counselling support.",
     version="1.0.0"
@@ -176,6 +200,8 @@ def get_current_admin(
             algorithms=[JWT_ALGORITHM]
         )
 
+        if "demo" in payload and demo.demo_uri.get() != demo.resolve(payload["demo"]):
+            raise HTTPException(401, "Invalid demo context.")
         admin_id = payload.get("sub")
         email = payload.get("email")
         role = payload.get("role")
@@ -223,6 +249,8 @@ def get_current_student(
             algorithms=[JWT_ALGORITHM]
         )
 
+        if "demo" in payload and demo.demo_uri.get() != demo.resolve(payload["demo"]):
+            raise HTTPException(401, "Invalid demo context.")
         student_id = payload.get("sub")
         email = payload.get("email")
         role = payload.get("role")
@@ -259,6 +287,30 @@ def get_current_student(
 # ------------------------------------------
 # 9. HOME ENDPOINT
 # ------------------------------------------
+
+@app.post("/demo/start/{role}")
+def start_demo(role: str):
+    if role not in ("admin", "student"):
+        raise HTTPException(404, "Unknown demo")
+    key = demo.start()
+    profile = {"id": 1, "role": role, "demo": True}
+    if role == "student":
+        profile.update(name="Aanya Shah", email="student1@example.com",
+                       roll_number="DEMO001", course="Computer Science")
+    else:
+        profile.update(name="Demo Administrator", email="admin@example.com")
+    expires = datetime.now(timezone.utc) + timedelta(seconds=demo.TTL)
+    token = jwt.encode({"sub": "1", "role": role, "email": profile["email"],
+                        "demo": key, "exp": expires}, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
+    return {"access_token": token, role: profile}
+
+
+@app.post("/demo/end")
+def end_demo(request: Request):
+    if hasattr(request.state, "demo"):
+        demo.end(request.state.demo)
+    return {"status": "closed"}
+
 
 @app.get("/health")
 def home():
@@ -414,7 +466,7 @@ def chat(data: ChatRequest, credentials: HTTPAuthorizationCredentials = Depends(
                 detail="Message cannot be empty."
             )
 
-        if groq_client is None:
+        if demo.demo_uri.get() or groq_client is None:
             return offline()
 
         response = groq_client.chat.completions.create(

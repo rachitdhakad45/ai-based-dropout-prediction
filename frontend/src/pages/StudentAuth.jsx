@@ -1,3 +1,4 @@
+import DemoButton from "../components/DemoButton";
 import { useState } from "react";
 import {
   GraduationCap,
@@ -185,6 +186,7 @@ function StudentAuth({ onLogin, onBack }) {
         )}
 
         {mode === "login" ? (
+          <>
           <form onSubmit={handleLoginSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
@@ -236,6 +238,8 @@ function StudentAuth({ onLogin, onBack }) {
               {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
+          <DemoButton role="student" onLogin={onLogin} />
+          </>
         ) : (
           <form onSubmit={handleRegisterSubmit} className="space-y-4">
             <div>

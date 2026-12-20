@@ -114,6 +114,12 @@ function StudentDashboard({ student, onLogout }) {
 
       {/* Main Content */}
       <main className="max-w-6xl mx-auto p-6">
+        {student.demo && (
+          <div className="mb-5 flex items-center justify-between gap-4 rounded-xl bg-emerald-100 p-4 text-sm text-emerald-900">
+            <span><strong>Student demo</strong> · Sample profile and assessments. This session lasts 30 minutes.</span>
+            <button onClick={onLogout} className="shrink-0 font-bold underline">Exit demo</button>
+          </div>
+        )}
         {error && (
           <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center gap-2">
             <ShieldAlert size={18} />

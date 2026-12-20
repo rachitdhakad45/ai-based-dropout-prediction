@@ -49,6 +49,7 @@ export const loginAdmin = async (email, password) => {
 };
 
 export const logoutAdmin = () => {
+  endDemo("admin");
   sessionStorage.removeItem("admin_token");
   sessionStorage.removeItem("admin_profile");
 };
@@ -87,6 +88,7 @@ export const loginStudent = async (email, password) => {
 };
 
 export const logoutStudent = () => {
+  endDemo("student");
   sessionStorage.removeItem("student_token");
   sessionStorage.removeItem("student_profile");
 };
@@ -122,6 +124,37 @@ export const getExplainSamples = async () => {
 
 export const getShapExplanation = async (studentData) =>
   (await API.post("/explain", { student_data: studentData })).data;
+
+export const startDemo = async (role) => {
+  const { data } = await axios.post(API_BASE_URL + "/demo/start/" + role);
+  sessionStorage.setItem(role + "_token", data.access_token);
+  sessionStorage.setItem(role + "_profile", JSON.stringify(data[role]));
+  return data[role];
+};
+
+function endDemo(role) {
+  const token = sessionStorage.getItem(role + "_token");
+  if (token && JSON.parse(sessionStorage.getItem(role + "_profile"))?.demo) {
+    axios.post(API_BASE_URL + "/demo/end", {}, {
+      headers: { Authorization: "Bearer " + token },
+    }).catch(() => {}); // Server also expires abandoned sessions.
+  }
+}
+
+API.interceptors.response.use(response => response, error => {
+  if (error.response?.status === 401) {
+    for (const role of ["admin", "student"]) {
+      const token = sessionStorage.getItem(role + "_token");
+      if (token && error.config.headers.Authorization === "Bearer " + token &&
+          JSON.parse(sessionStorage.getItem(role + "_profile"))?.demo) {
+        sessionStorage.removeItem(role + "_token");
+        sessionStorage.removeItem(role + "_profile");
+        window.location.reload();
+      }
+    }
+  }
+  return Promise.reject(error);
+});
 
 export default API;
 export const assessStudent = async (id, student_data) =>

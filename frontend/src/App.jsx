@@ -106,7 +106,7 @@ function App() {
   // Unauthenticated Portal Selection / Login Views
   if (!admin) {
     if (!selectedPortal) {
-      return <LoginSelection onSelect={setSelectedPortal} />;
+      return <LoginSelection onSelect={setSelectedPortal} onAdmin={handleLogin} onStudent={handleStudentLogin} />;
     }
 
     if (selectedPortal === "admin") {
@@ -153,6 +153,12 @@ function App() {
           onLogout={handleLogout}
         />
         <main className="p-4 md:p-8 max-w-[1600px] mx-auto">
+          {admin.demo && (
+            <div className="mb-5 flex items-center justify-between gap-4 rounded-xl bg-blue-100 p-4 text-sm text-blue-900">
+              <span><strong>Admin demo</strong> · Use sample data only. Changes reset on exit or after 30 minutes.</span>
+              <button onClick={handleLogout} className="shrink-0 font-bold underline">Exit demo</button>
+            </div>
+          )}
           {renderPage()}
         </main>
       </div>

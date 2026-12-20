@@ -2,6 +2,15 @@
 
 React and FastAPI student support prototype with XGBoost predictions, SHAP explanations, instant student registration and SQLite assessment history.
 
+## Try the demo
+
+Open the app and choose either demo directly on the welcome screen. No registration or password is required.
+
+- **Explore Admin Demo** opens a dashboard with 25 fictional students and 12 model-generated assessments. Try adding a student, saving a prediction and exploring SHAP contributions.
+- **Explore Student Demo** opens a sample profile with a saved assessment and counselling recommendations.
+
+Each launch creates an independent in-memory database. Use fictional data only. Exit demo to discard your changes, or let the session expire after 30 minutes. Chat uses offline guidance in demos. Real student accounts and administrative credentials stay separate.
+
 ## Run locally
 
 Use Node 24+ and Python 3.13 in a virtual environment. From the repository root run
@@ -24,7 +33,7 @@ Register a synthetic student and sign in immediately with the same email and pas
 
 ## Container deployment
 
-Build the root Dockerfile. Configure the same secrets through the host. Mount a persistent volume at /data and set DATABASE_PATH=/data/dropout.db. Use one replica. The service reads PORT and exposes /health. Keep secrets and database backups private.
+Build the root Dockerfile. Configure the same secrets through the host. Mount a persistent volume at /data and set DATABASE_PATH=/data/dropout.db. Use one replica and one Uvicorn worker. Restarting the process clears demo sessions. The service reads PORT and exposes /health. Keep secrets and database backups private.
 
 ## Model limitations
 

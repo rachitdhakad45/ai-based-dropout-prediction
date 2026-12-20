@@ -1,3 +1,4 @@
+import DemoButton from "../components/DemoButton";
 
 import { useState } from "react";
 import { ShieldCheck, Lock, Mail, Eye, EyeOff, ArrowLeft } from "lucide-react";
@@ -121,6 +122,7 @@ function Login({ onLogin, onBack }) {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
+        <DemoButton role="admin" onLogin={onLogin} />
 
         <p className="text-center text-xs text-slate-400 mt-7">
           Authorized college administrators only

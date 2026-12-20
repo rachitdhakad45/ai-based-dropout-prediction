@@ -40,3 +40,32 @@ class PortalTest(unittest.TestCase):
                 history = client.get("/student/my-assessments").json()["assessments"]
                 self.assertEqual(history[0]["prediction_data"], result["prediction"])
                 self.assertEqual(client.post("/chat", json={"message": "Study tips"}).json()["mode"], "offline")
+
+                # Each visitor has their own database, including when IDs overlap.
+                real = admin["access_token"]
+                def switch(token):
+                    client.headers["Authorization"] = "Bearer " + token
+
+                def start(role):
+                    response = client.post("/demo/start/" + role).raise_for_status()
+                    token = response.json()["access_token"]
+                    switch(token)
+                    return token
+
+                first = start("admin")
+                self.assertEqual(client.get("/dashboard-stats").json()["total_students"], 25)
+                client.post("/students", json={"name": "Demo Only", "roll_number": "QA01"}).raise_for_status()
+                client.post("/admin/students/1/assess", json=sample).raise_for_status()
+                self.assertEqual(client.get("/dashboard-stats").json()["total_students"], 26)
+                start("admin")
+                self.assertEqual(client.get("/dashboard-stats").json()["total_students"], 25)
+                start("student")
+                self.assertEqual(client.get("/student/me").json()["roll_number"], "DEMO001")
+                self.assertEqual(client.get("/student/my-assessments").json()["total_assessments"], 1)
+                self.assertEqual(client.get("/students").status_code, 401)
+                self.assertEqual(client.post("/student/register", json=registration).status_code, 403)
+                switch(first)
+                client.post("/demo/end").raise_for_status()
+                self.assertEqual(client.get("/students").status_code, 401)
+                switch(real)
+                self.assertEqual(client.get("/dashboard-stats").json()["total_students"], 1)

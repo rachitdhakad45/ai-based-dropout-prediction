@@ -1,5 +1,6 @@
 
 import sqlite3
+from contextvars import ContextVar
 import os
 from dotenv import load_dotenv
 from pathlib import Path
@@ -9,8 +10,12 @@ load_dotenv(BASE_DIR / ".env")
 DATABASE_PATH = Path(os.getenv("DATABASE_PATH", BASE_DIR / "dropout_system.db"))
 
 
+demo_uri = ContextVar("demo_uri", default=None)
+
+
 def get_connection():
-    connection = sqlite3.connect(DATABASE_PATH)
+    uri = demo_uri.get()
+    connection = sqlite3.connect(uri, uri=True) if uri else sqlite3.connect(DATABASE_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     return connection

@@ -1,7 +1,8 @@
+import DemoButton from "../components/DemoButton";
 
 import { GraduationCap, ShieldCheck, ArrowRight } from "lucide-react";
 
-function LoginSelection({ onSelect }) {
+function LoginSelection({ onSelect, onAdmin, onStudent }) {
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-5">
 
@@ -26,10 +27,11 @@ function LoginSelection({ onSelect }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
           {/* Student Portal */}
+          <div className="flex flex-col">
           <button
             type="button"
             onClick={() => onSelect("student")}
-            className="text-left bg-white border border-slate-200 rounded-2xl p-8 hover:border-emerald-500 hover:shadow-lg transition"
+            className="flex-1 text-left bg-white border border-slate-200 rounded-2xl p-8 hover:border-emerald-500 hover:shadow-lg transition"
           >
             <div className="w-14 h-14 flex items-center justify-center bg-emerald-100 text-emerald-700 rounded-xl mb-6">
               <GraduationCap size={30} />
@@ -48,12 +50,15 @@ function LoginSelection({ onSelect }) {
               Student Login <ArrowRight size={18} />
             </div>
           </button>
+            <DemoButton role="student" onLogin={onStudent} />
+          </div>
 
           {/* Admin Portal */}
+          <div className="flex flex-col">
           <button
             type="button"
             onClick={() => onSelect("admin")}
-            className="text-left bg-white border border-slate-200 rounded-2xl p-8 hover:border-blue-500 hover:shadow-lg transition"
+            className="flex-1 text-left bg-white border border-slate-200 rounded-2xl p-8 hover:border-blue-500 hover:shadow-lg transition"
           >
             <div className="w-14 h-14 flex items-center justify-center bg-blue-100 text-blue-700 rounded-xl mb-6">
               <ShieldCheck size={30} />
@@ -72,6 +77,8 @@ function LoginSelection({ onSelect }) {
               Admin Login <ArrowRight size={18} />
             </div>
           </button>
+            <DemoButton role="admin" onLogin={onAdmin} />
+          </div>
 
         </div>
 
