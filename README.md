@@ -1,6 +1,6 @@
 # Dropout AI
 
-React and FastAPI student support prototype with XGBoost predictions, SHAP explanations, approval-based student accounts and SQLite assessment history.
+React and FastAPI student support prototype with XGBoost predictions, SHAP explanations, instant student registration and SQLite assessment history.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ Copy backend/.env.example to backend/.env. Set JWT_SECRET_KEY to a random secret
 
 From backend run `python -m uvicorn api.main:app --port 8000` and open http://127.0.0.1:8000. For frontend development run `npm run dev` in frontend alongside the API.
 
-Register a synthetic student, approve in Manage Students, then select the student in Student Prediction. Sign in as the student to review saved results. Chat provides labelled rule-based guidance without a working GROQ_API_KEY. If configured, messages are sent to Groq. Avoid entering personal information.
+Register a synthetic student and sign in immediately with the same email and password. An admin can select the student in Student Prediction. Sign in as the student to review saved results. Chat provides labelled rule-based guidance without a working GROQ_API_KEY. If configured, messages are sent to Groq. Avoid entering personal information.
 
 ## Container deployment
 

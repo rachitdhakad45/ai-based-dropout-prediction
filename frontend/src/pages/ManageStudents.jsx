@@ -19,7 +19,7 @@ import {
 } from "../services/api";
 
 function ManageStudents() {
-  const [activeTab, setActiveTab] = useState("pending"); // "pending" | "all" | "add"
+  const [activeTab, setActiveTab] = useState("all"); // "pending" | "all" | "add"
 
   const [pendingList, setPendingList] = useState([]);
   const [allStudents, setAllStudents] = useState([]);
@@ -163,10 +163,10 @@ function ManageStudents() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-800">
-            Student Management & Approvals
+            Student Management
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Approve new student registrations, search records, and manage student accounts.
+            New registrations are active immediately. Search and manage student records here.
           </p>
         </div>
 
@@ -183,6 +183,7 @@ function ManageStudents() {
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 bg-white p-1.5 rounded-xl border border-slate-200 w-fit">
+        {(pendingList.length > 0 || activeTab === "pending") && (
         <button
           type="button"
           onClick={() => {
@@ -210,6 +211,7 @@ function ManageStudents() {
             </span>
           )}
         </button>
+        )}
 
         <button
           type="button"

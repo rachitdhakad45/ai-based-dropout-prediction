@@ -112,7 +112,7 @@ def register_student(name, roll_number, course):
 
 
 # New student self-registration.
-# Self-registered accounts remain pending until admin approval.
+# New students can sign in immediately.
 def register_student_account(
     name, roll_number, course, email, password_hash
 ):
@@ -126,7 +126,7 @@ def register_student_account(
                 name, roll_number, course, email,
                 password_hash, account_status
             )
-            VALUES (?, ?, ?, ?, ?, 'pending')
+            VALUES (?, ?, ?, ?, ?, 'active')
         """, (
             name.strip(),
             roll_number.strip(),

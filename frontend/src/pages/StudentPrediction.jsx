@@ -187,7 +187,7 @@ function StudentPrediction() {
               <option value="">Select an active student</option>
               {students.map(s => <option key={s.id} value={s.id}>{s.name} ({s.roll_number}) {s.course}</option>)}
             </select>
-            {!students.length && <p>Add or approve a student in Manage Students first.</p>}
+            {!students.length && <p>Add a student or ask them to register first.</p>}
           </Field>
 
           <Field label="Age at Enrollment">

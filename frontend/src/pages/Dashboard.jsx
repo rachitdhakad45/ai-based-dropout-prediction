@@ -79,9 +79,9 @@ useEffect(() => {
         />
 
         <StatCard
-          title="Pending approval"
-          value={stats?.pending ?? "-"}
-          subtitle="Awaiting review"
+          title="Active students"
+          value={stats?.active ?? "-"}
+          subtitle="Active student records"
           icon={GraduationCap}
           color="green"
         />

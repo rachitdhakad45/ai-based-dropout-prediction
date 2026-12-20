@@ -94,9 +94,14 @@ function StudentAuth({ onLogin, onBack }) {
         password: regPassword,
       });
 
+      setMode("login");
+      setEmail(regEmail.trim());
+      setPassword("");
+      setShowPassword(false);
+      setShowRegPassword(false);
       setSuccessMsg(
         response.message ||
-          "Registration submitted! Please wait for admin approval before logging in."
+          "Registration successful. Sign in with your password."
       );
       setRegName("");
       setRegRollNumber("");
@@ -337,7 +342,7 @@ function StudentAuth({ onLogin, onBack }) {
         )}
 
         <p className="text-center text-xs text-slate-400 mt-6">
-          New registrations require admin approval before login
+          You can sign in immediately after registration.
         </p>
       </div>
     </div>

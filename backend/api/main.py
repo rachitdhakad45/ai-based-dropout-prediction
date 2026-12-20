@@ -277,6 +277,7 @@ def dashboard_stats(admin: dict = Depends(get_current_admin)):
     with closing(get_connection()) as db:
         stats = dict(db.execute("""
             SELECT COUNT(*) AS total_students,
+                   COUNT(CASE WHEN account_status='active' THEN 1 END) AS active,
                    COUNT(CASE WHEN account_status='pending' THEN 1 END) AS pending,
                    COUNT(CASE WHEN predicted_outcome='Dropout' THEN 1 END) AS dropout_cases
             FROM students s LEFT JOIN assessments a ON a.id=(
@@ -697,9 +698,9 @@ def student_register(data: StudentRegister):
 
         return {
             "status": "success",
-            "message": "Registration submitted. Waiting for admin approval.",
+            "message": "Registration successful. Sign in with your password.",
             "student_id": student_id,
-            "account_status": "pending"
+            "account_status": "active"
         }
 
     except sqlite3.IntegrityError:

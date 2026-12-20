@@ -20,16 +20,16 @@ class PortalTest(unittest.TestCase):
             with TestClient(app) as client:
                 login = dict(email="student@example.com", password=secrets.token_urlsafe(16))
                 registration = dict(login, name="Test Student", roll_number="QA01", course="CS")
-                self.assertEqual(client.post("/student/register", json=registration).status_code, 200)
-                self.assertEqual(client.post("/student/login", json=login).status_code, 403)
+                self.assertEqual(client.post("/student/register", json=registration).json()["account_status"], "active")
+                self.assertEqual(client.post("/student/login", json=dict(login, password="wrong")).status_code, 401)
+                self.assertEqual(client.post("/student/login", json=login).status_code, 200)
                 self.assertEqual(client.get("/students").status_code, 401)
                 admin = client.post("/login", json=dict(
                     email=os.environ["DEFAULT_ADMIN_EMAIL"],
                     password=os.environ["DEFAULT_ADMIN_PASSWORD"],
                 )).json()
                 client.headers["Authorization"] = "Bearer " + admin["access_token"]
-                self.assertEqual(client.get("/dashboard-stats").json()["pending"], 1)
-                client.patch("/admin/students/1/approval", json={"status": "active"}).raise_for_status()
+                self.assertEqual(client.get("/dashboard-stats").json()["active"], 1)
                 sample = client.get("/explain/samples").json()["samples"][0]
                 client.post("/explain", json=sample).raise_for_status()
                 result = client.post("/admin/students/1/assess", json=sample).json()
